@@ -295,13 +295,10 @@ function submit(){
   const btn=$("go"); btn.disabled=true; btn.textContent="جاري إرسال الطلب...";
   fetch(CFG.ORDERS_URL,{method:"POST",mode:"no-cors",body:JSON.stringify(o)}).then(()=>{
     cart=[]; save(); cartCount();
-    const wa=t=>`https://wa.me/${CFG.WA}?text=${encodeURIComponent(t+" #"+id)}`;
     const sum=`${items}\nالشحن (${g}): ${sh} ج\nالإجمالي: ${total} ج (الدفع عند الاستلام)`;
-    $("cbody").innerHTML=`<div class="done"><b style="color:var(--gd);font-size:20px">تم تسجيل طلبك #${id}</b>
+    $("cbody").innerHTML=`<div class="done"><b style="color:var(--gd);font-size:20px">تم حجز طلبك #${id}</b>
     <pre>${esc(sum)}</pre>
-    <div>الطلب مش هيتشحن إلا بعد ما تأكده. دوس على الزرار وابعت الرسالة على واتساب.</div>
-    <a class="btn" style="text-decoration:none;display:block;text-align:center" href="${wa("أؤكد طلبي رقم")}">تأكيد طلبي على واتساب</a>
-    <a class="btn2" href="${wa("ألغي طلبي رقم")}">إلغاء الطلب</a></div>`;
+    <div>سيتم تأكيد الطلب معاك برسالة واتساب على الرقم ${esc(p)}. من فضلك خلّي الواتساب متاح.</div></div>`;
   }).catch(()=>{ btn.disabled=false; btn.textContent="اطلب الآن"; er.textContent="حصلت مشكلة في الاتصال. جرّب تاني."; });
 }
 
