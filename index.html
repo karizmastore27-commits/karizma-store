@@ -90,7 +90,7 @@ dialog::backdrop{background:#0008}
 <script>
 /* ===== الإعدادات ===== */
 const CFG = {
-  PRODUCTS_CSV: "",  // لينك النشر CSV لشيت المنتجات
+  PRODUCTS_CSV: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR0Pk7qclpfci1_pS6ZXQnFLBpU_p5OO_DPklJSpRwMSGAHxwrRkuljX3dFTnxHLFIIXulm5mG4aYOw/pub?gid=910826349&single=true&output=csv",  // لينك النشر CSV لشيت المنتجات
   SHIP_CSV: "",      // لينك النشر CSV لشيت الشحن (اختياري)
   ORDERS_URL: "https://script.google.com/macros/s/AKfycbxuo-7p7gV25S8bUYso5cH38inYgQBCdTypNagYJYfgQLiXVk3HPkna342rv-oiLK_m-g/exec",    // لينك Apps Script اللي بيسجل الطلبات في جوجل شيت
   WA: "201004833355" // رقم واتساب المحل لاستقبال التأكيد/الإلغاء
@@ -138,7 +138,10 @@ const DEMO = [
 
 /* ===== أدوات ===== */
 const $ = id => document.getElementById(id);
-const hex = c => c.includes(":") ? c.split(":")[1] : (COL[c] || "#777");
+const norm = t => t.replace(/ى/g,"ي").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").trim();
+Object.assign(COL,{جملي:"#c19a6b",رصاصي:"#8a8a8a","رصاصي غامق":"#4a4a4a",زمردي:"#1f8f5f",برجاندي:"#800020","ازرق ملكي":"#2a4fc0",فيروزي:"#2bbfb8",كافيه:"#8b6b4a",اسودك:"#111",احمر:"#b3262e",نبيتي:"#5a1a2b",موف:"#7d5ba6",سماوي:"#6cc3e8",بنفسجي:"#6a3fa0",وردي:"#e58fa0"});
+const COLN = {}; Object.keys(COL).forEach(k=>COLN[norm(k)]=COL[k]);
+const hex = c => c.includes(":") ? c.split(":")[1] : (COLN[norm(c)] || "#777");
 const cname = c => c.split(":")[0];
 const egp = n => n.toLocaleString("ar-EG") + " ج";
 const ph = c => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M30 18l-20 12 8 14 10-5v46h44V39l10 5 8-14-20-12c-4 6-10 9-20 9s-16-3-20-9z" fill="${c}" stroke="#c9a24b" stroke-width="1"/></svg>`);
