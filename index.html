@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta property="og:image" content="https://karizmastore27-commits.github.io/karizma-store/og-image.JPG">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>كاريزما | ملابس شبابي</title>
@@ -73,6 +72,27 @@ dialog::backdrop{background:#0008}
 .tot .g{font-size:20px;font-weight:800;color:var(--gd)}
 .err{color:var(--er);font-size:14px;min-height:20px}
 @media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}.card:hover{border-color:var(--gb)}}
+
+.im.zoom,.rl img{cursor:zoom-in}
+.th{display:flex;gap:6px;overflow-x:auto}
+.th img{width:56px;height:56px;object-fit:cover;border-radius:6px;border:2px solid var(--ln);cursor:pointer;flex:none}
+.th img.on{border-color:var(--gb)}
+.rl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.rl img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:#1d1d1d}
+.desc{color:var(--mu);line-height:1.8}
+#lb{width:100vw;max-width:100vw;height:100vh;max-height:100vh;margin:0;border:0;border-radius:0;background:#000}
+#lb[open]{display:flex;align-items:center;justify-content:center}
+#lb img{max-width:100%;max-height:100%;object-fit:contain}
+#lb button{position:absolute;background:#0008;color:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:26px}
+#lbx{top:12px;right:12px}#lbp{right:10px;top:50%}#lbn{left:10px;top:50%}
+.cvw{max-width:640px;margin:auto;padding:16px}
+#cv h2{font-size:22px;margin-bottom:12px}
+#cv .db{padding:0}
+.btn3{background:none;border:1px solid var(--gb);color:var(--gd);border-radius:8px;padding:10px;font-weight:800;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gal{position:relative}
+.ga{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:#0009;color:#fff;font-size:24px;line-height:1}
+.gc{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#0009;color:#fff;border-radius:10px;padding:0 10px;font-size:12px}
 </style>
 </head>
 <body>
@@ -81,7 +101,7 @@ dialog::backdrop{background:#0008}
   <div class="slogan">احنا مبنبعش لبس .. بنبيع كاريزما</div>
   <button class="cartbtn" id="cb" aria-label="السلة">السلة (<span id="cc">0</span>)</button>
 </header>
-<main>
+<main id="mv">
   <div class="bar">
     <input id="q" type="search" placeholder="دوّر على موديل" aria-label="بحث">
     <select id="fs" aria-label="المقاس"><option value="">كل المقاسات</option></select>
@@ -93,10 +113,8 @@ dialog::backdrop{background:#0008}
 </main>
 
 <dialog id="pd"></dialog>
-<dialog id="cd">
-  <div class="dh"><b>سلة المشتريات</b><button class="x" id="cx" aria-label="إغلاق">×</button></div>
-  <div class="db" id="cbody"></div>
-</dialog>
+<div id="cv" hidden><div class="cvw"><h2>إتمام الطلب</h2><div class="db" id="cbody"></div></div></div>
+<dialog id="lb"><img id="lbi" alt=""><button id="lbx" aria-label="إغلاق">×</button><button id="lbp" aria-label="السابق">›</button><button id="lbn" aria-label="التالي">‹</button></dialog>
 
 <script>
 /* ===== الإعدادات ===== */
@@ -145,7 +163,7 @@ const DEMO = [
   ["4","بنطلون جينز","بنطلون",450,"",N+";44;46;48","أزرق;أسود;رمادي"],
   ["5","بنطلون كارجو","بنطلون",420,500,N,"زيتي;بيج;أسود"],
   ["6","چاكيت بومبر","چاكيت",750,"",L+";4XL","أسود;زيتي;كحلي"]
-].map(a=>({id:a[0],name:a[1],category:a[2],price:+a[3],old:+a[4]||0,sizes:a[5].split(";"),colors:a[6].split(";"),image:""}));
+].map(a=>({id:a[0],name:a[1],category:a[2],price:+a[3],old:+a[4]||0,sizes:a[5].split(";"),colors:a[6].split(";"),imgs:[],real:[],desc:""}));
 
 /* ===== أدوات ===== */
 const $ = id => document.getElementById(id);
@@ -156,7 +174,8 @@ const hex = c => c.includes(":") ? c.split(":")[1] : (COLN[norm(c)] || "#777");
 const cname = c => c.split(":")[0];
 const egp = n => n.toLocaleString("ar-EG") + " ج";
 const ph = c => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M30 18l-20 12 8 14 10-5v46h44V39l10 5 8-14-20-12c-4 6-10 9-20 9s-16-3-20-9z" fill="${c}" stroke="#c9a24b" stroke-width="1"/></svg>`);
-const img = (p, c) => p.image || ph(hex(c || p.colors[0] || "رمادي"));
+const img = (p, c) => (p.imgs && p.imgs[0]) || ph(hex(c || p.colors[0] || "رمادي"));
+const lst = t => (t||"").split(";").map(x=>x.trim()).filter(Boolean);
 const esc = s => String(s).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 
 function csv(t){
@@ -185,7 +204,8 @@ async function load(){
       P = rows.filter(r=>r.name && r.active!=="لا" && r.active!=="no").map(r=>({
         id:r.id||r.name, name:r.name, category:r.category||"أخرى", price:+r.price||0, old:+r.old_price||0,
         sizes:(r.sizes||"").split(";").map(s=>s.trim()).filter(Boolean),
-        colors:(r.colors||"").split(";").map(s=>s.trim()).filter(Boolean), image:r.image||""}));
+        colors:(r.colors||"").split(";").map(s=>s.trim()).filter(Boolean),
+        imgs:lst(r.image), real:lst(r.real_images), desc:r.description||""}));
     }
     if(CFG.SHIP_CSV){
       const rows = csv(await (await fetch(CFG.SHIP_CSV)).text());
@@ -212,23 +232,37 @@ $("chips").onclick=e=>{const c=e.target.dataset.c; if(c){cat=c;draw()}};
 ["q","fs","so"].forEach(i=>$(i).oninput=draw);
 $("grid").onclick=e=>{const c=e.target.closest(".card"); if(c) openP(c.dataset.id)};
 
+let gl=[],li=0; const lb=$("lb");
+function openLB(a,i){ gl=a; li=i; showLB(); lb.showModal(); }
+function showLB(){ $("lbi").src=gl[li]; $("lbp").hidden=$("lbn").hidden=gl.length<2; }
+lb.onclick=e=>{ const t=e.target.closest("button"); if(t&&t.id==="lbp"){li=(li-1+gl.length)%gl.length;showLB()} else if(t&&t.id==="lbn"){li=(li+1)%gl.length;showLB()} else lb.close(); };
+lb.onkeydown=e=>{ if(gl.length>1&&e.key==="ArrowLeft"){li=(li+1)%gl.length;showLB()} if(gl.length>1&&e.key==="ArrowRight"){li=(li-1+gl.length)%gl.length;showLB()} };
+
 function openP(id){
   const p=P.find(x=>x.id===id); if(!p) return;
-  let col=p.colors[0]||"", sz="", qty=1;
+  let col=p.colors[0]||"", sz="", qty=1, mi=0;
   const d=$("pd");
   const paint=()=>{
+    const st=d.scrollTop, has=p.imgs.length>0;
     d.innerHTML=`<div class="dh"><b>${esc(p.name)}</b><button class="x" aria-label="إغلاق">×</button></div>
-    <div class="db"><img class="im" alt="${esc(p.name)}" src="${img(p,col)}">
+    <div class="db"><div class="gal"><img class="im${has?" zoom":""}" ${has?`data-lb="m" data-i="${mi}"`:""} alt="${esc(p.name)}" src="${has?esc(p.imgs[mi]):ph(hex(col||"رمادي"))}">${p.imgs.length>1?`<button class="ga" data-g="1" style="left:8px" aria-label="الصورة التالية">‹</button><button class="ga" data-g="-1" style="right:8px" aria-label="الصورة السابقة">›</button><span class="gc">${mi+1}/${p.imgs.length}</span>`:""}</div>
+    ${p.imgs.length>1?`<div class="th">${p.imgs.map((u,i)=>`<img data-mi="${i}" class="${i===mi?"on":""}" alt="صورة ${i+1}" src="${esc(u)}">`).join("")}</div>`:""}
     <div><span class="pr" style="font-size:20px">${egp(p.price)}</span>${p.old>p.price?`<span class="old">${egp(p.old)}</span>`:""}</div>
+    ${p.desc?`<p class="desc">${esc(p.desc).replace(/\n/g,"<br>")}</p>`:""}
     ${p.colors.length?`<div><div class="lbl">اللون: ${esc(cname(col))}</div><div class="opts">${p.colors.map(c=>`<button class="sw${c===col?" on":""}" data-col="${esc(c)}" style="background:${hex(c)}" aria-label="${esc(cname(c))}"></button>`).join("")}</div></div>`:""}
     <div><div class="lbl">المقاس</div><div class="opts">${p.sizes.map(s=>`<button class="sz${s===sz?" on":""}" data-sz="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>
     <div class="row"><span class="lbl">الكمية</span><div class="qty"><button data-q="-1" aria-label="أقل">−</button><b>${qty}</b><button data-q="1" aria-label="أكثر">+</button></div></div>
     <div class="err" id="pe"></div>
-    <button class="btn" data-add>أضف للسلة</button></div>`;
+    <button class="btn" data-add>أضف للسلة</button>
+    ${p.real.length?`<div><div class="lbl">صور على الطبيعة</div><div class="rl">${p.real.map((u,i)=>`<img loading="lazy" data-lb="r" data-i="${i}" alt="صورة على الطبيعة" src="${esc(u)}">`).join("")}</div></div>`:""}</div>`;
+    d.scrollTop=st;
   };
   d.onclick=e=>{
     const t=e.target;
     if(t.classList.contains("x")) return d.close();
+    if(t.dataset.lb) return openLB(t.dataset.lb==="m"?p.imgs:p.real, +t.dataset.i);
+    if(t.dataset.g){mi=(mi+ +t.dataset.g+p.imgs.length)%p.imgs.length;return paint()}
+    if(t.dataset.mi){mi=+t.dataset.mi;paint()}
     if(t.dataset.col){col=t.dataset.col;paint()}
     if(t.dataset.sz){sz=t.dataset.sz;paint()}
     if(t.dataset.q){qty=Math.max(1,Math.min(20,qty+ +t.dataset.q));paint()}
@@ -236,20 +270,27 @@ function openP(id){
       if(!sz) return $("pe").textContent="اختار المقاس الأول.";
       const k=[p.id,col,sz].join("|"), x=cart.find(i=>i.k===k);
       if(x) x.qty+=qty; else cart.push({k,id:p.id,name:p.name,price:p.price,col,sz,qty,image:img(p,col)});
-      save(); cartCount(); d.close(); openCart();
+      save(); cartCount(); d.close(); showCart();
     }
   };
+  let tx=0;
+  d.ontouchstart=e=>{ tx=e.touches[0].clientX; };
+  d.ontouchend=e=>{ const dx=e.changedTouches[0].clientX-tx; if(p.imgs.length>1&&Math.abs(dx)>50&&e.target.closest(".gal")){ mi=(mi+(dx<0?1:-1)+p.imgs.length)%p.imgs.length; paint(); } };
   paint(); d.showModal();
 }
 
-/* ===== السلة والطلب ===== */
+/* ===== السلة والطلب (صفحة كاملة) ===== */
 function cartCount(){ $("cc").textContent=cart.reduce((a,i)=>a+i.qty,0); }
-$("cb").onclick=openCart; $("cx").onclick=()=>$("cd").close();
+function route(){ const c=location.hash==="#cart"; $("mv").hidden=c; $("cv").hidden=!c; if(c) renderCart(); window.scrollTo(0,0); }
+function showCart(){ if(location.hash==="#cart") route(); else location.hash="#cart"; }
+function goShop(){ if(location.hash==="#cart") location.hash=""; else route(); }
+window.addEventListener("hashchange",route);
+$("cb").onclick=showCart;
 
-function openCart(){
+function renderCart(v){
   const b=$("cbody");
-  if(!cart.length){ b.innerHTML='<div class="empty">السلة فاضية. اختار موديل وأضفه.</div>'; return $("cd").showModal(); }
-  b.innerHTML=`${cart.map((i,n)=>`<div class="ci"><img alt="" src="${i.image}"><div><b>${esc(i.name)}</b><br><small>${esc(cname(i.col))} · مقاس ${esc(i.sz)}</small><br><span class="pr">${egp(i.price)}</span></div>
+  if(!cart.length){ b.innerHTML='<div class="empty">السلة فاضية. اختار موديل وأضفه.</div><button class="btn" data-back>اختيار موديلات</button>'; return; }
+  b.innerHTML=`<button class="btn3" data-back>← رجوع لاختيار موديلات تانية</button>${cart.map((i,n)=>`<div class="ci"><img alt="" src="${esc(i.image)}"><div><b>${esc(i.name)}</b><br><small>${esc(cname(i.col))} · مقاس ${esc(i.sz)}</small><br><span class="pr">${egp(i.price)}</span></div>
     <div class="qty"><button data-n="${n}" data-d="-1" aria-label="أقل">−</button><b>${i.qty}</b><button data-n="${n}" data-d="1" aria-label="أكثر">+</button></div></div>`).join("")}
   <div class="f">
     <label>الاسم بالكامل *<input id="fn" required autocomplete="name"></label>
@@ -261,8 +302,9 @@ function openCart(){
   </div>
   <div class="tot"><div class="row"><span>المنتجات</span><span id="ts"></span></div><div class="row"><span>الشحن</span><span id="th">اختار المحافظة</span></div><div class="row g"><span>الإجمالي</span><span id="tt"></span></div><small class="lbl">الدفع عند الاستلام</small></div>
   <div class="err" id="ce"></div>
-  <button class="btn" id="go">اطلب الآن</button>`;
-  sums(); $("cd").showModal();
+  <div class="two"><button class="btn3" data-back>اختيار موديلات تانية</button><button class="btn" id="go">اطلب الآن</button></div>`;
+  if(v){ ["fn","fp","fg"].forEach((x,i)=>{ if(v[i]) $(x).value=v[i]; }); fillCities(); if(v[4]) $("fc").value=v[4]; if(v[3]) $("fa").value=v[3]; }
+  sums();
 }
 const sub = () => cart.reduce((a,i)=>a+i.price*i.qty,0);
 function sums(){
@@ -271,12 +313,12 @@ function sums(){
 }
 $("cbody").onclick=e=>{
   const t=e.target;
+  if(t.dataset.back!==undefined) return goShop();
   if(t.dataset.n!==undefined){
     const i=cart[+t.dataset.n]; i.qty+= +t.dataset.d;
     if(i.qty<1) cart.splice(+t.dataset.n,1);
     save(); cartCount();
-    const keep=["fn","fp","fg","fa","fc"].map(x=>$(x)?.value);
-    openCartKeep(keep);
+    renderCart(["fn","fp","fg","fa","fc"].map(x=>$(x)?.value));
   }
   if(t.id==="go") submit();
 };
@@ -284,11 +326,6 @@ function fillCities(){
   const g=$("fg").value, c=$("fc");
   c.disabled=!g;
   c.innerHTML=g?'<option value="">اختار المدينة / المركز</option>'+CITIES[g].split(";").concat(OTHER).map(x=>`<option>${esc(x)}</option>`).join(""):'<option value="">اختار المحافظة الأول</option>';
-}
-function openCartKeep(v){
-  $("cd").close(); openCart(); if(!cart.length) return;
-  ["fn","fp","fg"].forEach((x,i)=>{ if(v[i]) $(x).value=v[i]; });
-  fillCities(); if(v[4]) $("fc").value=v[4]; if(v[3]) $("fa").value=v[3]; sums();
 }
 $("cbody").onchange=e=>{ if(e.target.id==="fg"){ fillCities(); sums(); } };
 
@@ -309,11 +346,11 @@ function submit(){
     const sum=`${items}\nالشحن (${g}): ${sh} ج\nالإجمالي: ${total} ج (الدفع عند الاستلام)`;
     $("cbody").innerHTML=`<div class="done"><b style="color:var(--gd);font-size:20px">تم حجز طلبك #${id}</b>
     <pre>${esc(sum)}</pre>
-    <div>سيتم تأكيد الطلب معاك برسالة واتساب على الرقم ${esc(p)}. من فضلك خلّي الواتساب متاح.</div></div>`;
+    <div>سيتم تأكيد الطلب معاك برسالة واتساب على الرقم ${esc(p)}. من فضلك خلّي الواتساب متاح.</div><button class="btn3" data-back>رجوع للمتجر</button></div>`;
   }).catch(()=>{ btn.disabled=false; btn.textContent="اطلب الآن"; er.textContent="حصلت مشكلة في الاتصال. جرّب تاني."; });
 }
 
-load();
+load().then(route);
 </script>
 </body>
 </html>
